@@ -1,0 +1,10 @@
+include:
+  - path:
+      - ${BACKEND_DIR:-../backend}/docker-compose.yaml
+      - ./compose.backend-volume.yaml
+    env_file: ${BACKEND_DIR:-../backend}/.env
+
+services:
+  front:
+    environment:
+      PETYOYO_API_URL: http://backend:8080
