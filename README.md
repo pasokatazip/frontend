@@ -28,6 +28,31 @@ docker compose up --build
 docker compose down
 ```
 
+## フロントエンドとバックエンドをまとめて起動する
+
+バックエンドリポジトリをフロントエンドと同じディレクトリに `backend` という名前で配置します。バックエンド側の `.env.example` を `.env` にコピーし、必要な値を設定してください。フロントエンド側も `.env.example` から `.env` を作成します。
+
+```bash
+# frontend ディレクトリで実行
+docker compose -f docker-compose.yaml -f compose.full.yaml up --build
+```
+
+バックエンドを単独で起動したことがある場合は、初回の統合起動前に `docker compose -f ../backend/docker-compose.yaml down` を実行して古いコンテナを片付けてください（データベースのボリュームは削除されません）。バックエンドの場所が異なる場合はパスを読み替えてください。
+
+フロントエンド、バックエンド、PostgreSQL、Python サービス、cron が同じ Compose プロジェクトとして起動します。 データベースは既定でバックエンド単独起動時の `backend_postgres-data` ボリュームを使用します。別のボリューム名を使っている場合は `BACKEND_POSTGRES_VOLUME` で指定してください。フロントエンドからの API 接続先は自動的に `http://backend:8080` になります。バックエンドの準備や必要な環境変数・データについてはバックエンド側の設定を確認してください。
+
+バックエンドの配置が異なる場合は、絶対パスまたは frontend からの相対パスを指定できます。
+
+```bash
+BACKEND_DIR=../別のディレクトリ docker compose -f docker-compose.yaml -f compose.full.yaml up --build
+```
+
+終了するには `Ctrl+C` を押し、同じ `BACKEND_DIR` の指定で次を実行します。データベースのデータは保持されます。
+
+```bash
+docker compose -f docker-compose.yaml -f compose.full.yaml down
+```
+
 ## 1. 必要な環境
 
 Docker Compose を使う場合は、次のソフトウェアが必要です。
@@ -62,7 +87,7 @@ PETYOYO_IMAGE_VERSION=
 
 `PETYOYO_API_URL` は、`http://` または `https://` から始まる絶対 URL が必須です。API をローカルで動かす場合は、先にバックエンドを起動し、次のコマンドで応答を確認してください。
 
-現在の `docker-compose.yaml` がコンテナへ渡すのは `PETYOYO_API_URL` と `PETYOYO_IMAGE_URL` です。`PETYOYO_IMAGE_VERSION` は、Docker を使わず起動するときに任意で設定できます。
+`docker-compose.yaml` は `PETYOYO_API_URL`、`PETYOYO_IMAGE_URL`、`PETYOYO_IMAGE_VERSION`、`NEXT_PUBLIC_VAPID_PUBLIC_KEY` をコンテナへ渡します。
 
 ```bash
 curl http://127.0.0.1:8080/health

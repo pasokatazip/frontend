@@ -1,0 +1,4 @@
+# バックエンドを単独起動したときのデータベースを引き継ぐ
+volumes:
+  postgres-data:
+    name: ${BACKEND_POSTGRES_VOLUME:-backend_postgres-data}
